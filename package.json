@@ -7,10 +7,23 @@
   "type": "commonjs",
   "main": "main.js",
   "scripts": {
-    "start" : "electron .",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "nodemon --ext js,css,html --exec electron .",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "electron-builder"
+  },
+  "build": {
+    "appId": "za.co.melesi.myelectronapp",
+    "productName": "My Electron App",
+    "files": [
+      "**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    }
   },
   "devDependencies": {
-    "electron": "^43.0.0"
+    "electron": "^43.0.0",
+    "electron-builder": "^26.15.3",
+    "nodemon": "^3.1.14"
   }
 }
