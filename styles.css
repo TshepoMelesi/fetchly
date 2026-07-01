@@ -175,6 +175,40 @@ textarea:focus {
   text-transform: uppercase;
 }
 
+.destination-control {
+  display: flex;
+  min-width: 240px;
+  flex: 2 1 260px;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.destination-control .button-row {
+  gap: 8px;
+}
+
+.destination-control button {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.destination-label {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
 select {
   width: 100%;
   min-height: 40px;
@@ -328,6 +362,10 @@ button {
 }
 
 .option-tag:nth-child(2) {
+  text-transform: none;
+}
+
+.option-tag:last-child {
   text-transform: none;
 }
 

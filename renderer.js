@@ -8,6 +8,9 @@ const stopButton = document.getElementById('stop-download');
 const mediaTypeSelect = document.getElementById('media-type');
 const qualitySelect = document.getElementById('quality');
 const urlTypeSelect = document.getElementById('url-type');
+const chooseDestinationButton = document.getElementById('choose-destination');
+const resetDestinationButton = document.getElementById('reset-destination');
+const destinationLabel = document.getElementById('destination-label');
 const queueList = document.getElementById('queue-list');
 const statusList = document.getElementById('status-list');
 const logList = document.getElementById('log-list');
@@ -16,6 +19,8 @@ const statusSummary = document.getElementById('status-summary');
 
 let queue = [];
 let logs = [];
+let selectedDestinationPath = '';
+let defaultDestinationPath = '';
 
 const defaultOptions = {
   mediaType: 'video',
@@ -54,14 +59,39 @@ function getItemOptions(item) {
     mediaType: item.mediaType || defaultOptions.mediaType,
     quality: item.quality || defaultOptions.quality,
     urlType: item.urlType || defaultOptions.urlType,
+    destinationPath: item.destinationPath || '',
   };
 }
 
-function createTag(text) {
+function createTag(text, title = '') {
   const tag = document.createElement('span');
   tag.className = 'option-tag';
   tag.textContent = text;
+  if (title) {
+    tag.title = title;
+  }
   return tag;
+}
+
+function folderName(folderPath) {
+  const parts = String(folderPath || '').split(/[\\/]/).filter(Boolean);
+  return parts.at(-1) || folderPath;
+}
+
+function shortPath(folderPath) {
+  if (!folderPath) {
+    return '';
+  }
+
+  return folderPath.length > 58 ? `...${folderPath.slice(-55)}` : folderPath;
+}
+
+function destinationTagText(destinationPath) {
+  if (destinationPath) {
+    return `to: ${folderName(destinationPath)}`;
+  }
+
+  return 'desktop/videos';
 }
 
 function createOptionTags(item) {
@@ -72,6 +102,10 @@ function createOptionTags(item) {
     createTag(options.mediaType),
     createTag(options.quality),
     createTag(options.urlType),
+    createTag(
+      destinationTagText(options.destinationPath),
+      options.destinationPath || defaultDestinationPath,
+    ),
   );
   return tags;
 }
@@ -169,11 +203,25 @@ function selectedDownloadOptions() {
     mediaType: mediaTypeSelect.value,
     quality: qualitySelect.value,
     urlType: urlTypeSelect.value,
+    destinationPath: selectedDestinationPath,
   };
+}
+
+function updateDestinationDisplay() {
+  const currentPath = selectedDestinationPath || defaultDestinationPath;
+  const prefix = selectedDestinationPath ? 'Selected' : 'Default';
+  destinationLabel.textContent = `${prefix}: ${shortPath(currentPath)}`;
+  destinationLabel.title = currentPath;
 }
 
 async function loadQueue() {
   queue = await ipcRenderer.invoke('get-queue');
+  renderQueue();
+}
+
+async function loadDefaultDestination() {
+  defaultDestinationPath = await ipcRenderer.invoke('get-default-destination');
+  updateDestinationDisplay();
   renderQueue();
 }
 
@@ -195,6 +243,21 @@ addButton.addEventListener('click', async () => {
 clearButton.addEventListener('click', async () => {
   queue = await ipcRenderer.invoke('clear-queue');
   renderQueue();
+});
+
+chooseDestinationButton.addEventListener('click', async () => {
+  const destinationPath = await ipcRenderer.invoke('select-destination');
+  if (!destinationPath) {
+    return;
+  }
+
+  selectedDestinationPath = destinationPath;
+  updateDestinationDisplay();
+});
+
+resetDestinationButton.addEventListener('click', () => {
+  selectedDestinationPath = '';
+  updateDestinationDisplay();
 });
 
 startButton.addEventListener('click', () => {
@@ -228,4 +291,5 @@ ipcRenderer.on('download-log', (_event, entry) => {
   appendLog(entry);
 });
 
+loadDefaultDestination();
 loadQueue();

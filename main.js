@@ -1,10 +1,9 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 
 const dataDir = path.join(__dirname, 'data');
-const downloadsDir = path.join(__dirname, 'downloads');
 const queueFile = path.join(dataDir, 'queue.json');
 const historyFile = path.join(dataDir, 'history.json');
 
@@ -64,6 +63,18 @@ function writeJsonFile(filePath, data) {
   fs.writeFileSync(filePath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
 }
 
+function defaultOutputDir() {
+  return path.join(app.getPath('desktop'), 'videos');
+}
+
+function normalizeDestinationPath(destinationPath) {
+  if (typeof destinationPath !== 'string') {
+    return '';
+  }
+
+  return destinationPath.trim();
+}
+
 function normalizeDownloadOptions(options = {}) {
   const mediaType = String(options.mediaType || defaultDownloadOptions.mediaType).toLowerCase();
   const quality = String(options.quality || defaultDownloadOptions.quality).toLowerCase();
@@ -73,6 +84,7 @@ function normalizeDownloadOptions(options = {}) {
     mediaType: validMediaTypes.has(mediaType) ? mediaType : defaultDownloadOptions.mediaType,
     quality: validQualities.has(quality) ? quality : defaultDownloadOptions.quality,
     urlType: validUrlTypes.has(urlType) ? urlType : defaultDownloadOptions.urlType,
+    destinationPath: normalizeDestinationPath(options.destinationPath),
   };
 }
 
@@ -90,12 +102,13 @@ function normalizeQueueItem(item) {
     mediaType: options.mediaType,
     quality: options.quality,
     urlType: options.urlType,
+    destinationPath: options.destinationPath,
   };
 }
 
 function ensureStorage() {
   fs.mkdirSync(dataDir, { recursive: true });
-  fs.mkdirSync(downloadsDir, { recursive: true });
+  fs.mkdirSync(defaultOutputDir(), { recursive: true });
   ensureJsonFile(queueFile);
   ensureJsonFile(historyFile);
 
@@ -126,6 +139,7 @@ function queueSnapshot() {
     mediaType: item.mediaType,
     quality: item.quality,
     urlType: item.urlType,
+    destinationPath: item.destinationPath,
   }));
 }
 
@@ -151,6 +165,7 @@ function sendStatusUpdate(index, item) {
     mediaType: item.mediaType,
     quality: item.quality,
     urlType: item.urlType,
+    destinationPath: item.destinationPath,
   });
 }
 
@@ -168,6 +183,7 @@ function appendHistory(item) {
     mediaType: item.mediaType,
     quality: item.quality,
     urlType: item.urlType,
+    destinationPath: item.destinationPath,
     completedAt: new Date().toISOString(),
   });
   saveHistory();
@@ -191,6 +207,7 @@ function addUrls(payload) {
         && item.mediaType === options.mediaType
         && item.quality === options.quality
         && item.urlType === options.urlType
+        && normalizeDestinationPath(item.destinationPath) === options.destinationPath
       ));
 
       if (!alreadyQueued) {
@@ -200,6 +217,7 @@ function addUrls(payload) {
           mediaType: options.mediaType,
           quality: options.quality,
           urlType: options.urlType,
+          destinationPath: options.destinationPath,
         });
         added += 1;
       }
@@ -288,7 +306,21 @@ function qualityHeight(quality) {
   return Number.parseInt(quality, 10);
 }
 
-function buildYtdlpArgs(item) {
+function buildOutputTemplate(item) {
+  const selectedDestination = normalizeDestinationPath(item.destinationPath);
+  const outputDir = selectedDestination || defaultOutputDir();
+
+  fs.mkdirSync(outputDir, { recursive: true });
+
+  if (selectedDestination || item.urlType === 'video') {
+    return path.join(outputDir, '%(title)s.%(ext)s');
+  }
+
+  const folderName = item.urlType === 'channel' ? '%(channel)s' : '%(playlist_title)s';
+  return path.join(outputDir, folderName, '%(title)s.%(ext)s');
+}
+
+function buildYtdlpArgs(item, outputTemplate = buildOutputTemplate(item)) {
   const args = ['--newline'];
 
   if (item.mediaType === 'audio') {
@@ -303,7 +335,7 @@ function buildYtdlpArgs(item) {
     );
   }
 
-  args.push('-o', 'downloads/%(title)s.%(ext)s');
+  args.push('-o', outputTemplate);
 
   if (item.urlType === 'video') {
     args.push('--no-playlist');
@@ -327,10 +359,12 @@ function startQueueItem(index) {
   sendQueueUpdate();
 
   const label = `#${index + 1}`;
-  const args = buildYtdlpArgs(item);
+  const outputTemplate = buildOutputTemplate(item);
+  const args = buildYtdlpArgs(item, outputTemplate);
   logToRenderer(
     `${label} Starting ${item.mediaType} download (${item.quality}, ${item.urlType}): ${item.url}`,
   );
+  logToRenderer(`${label} Saving to: ${outputTemplate}`);
 
   let childProcess;
   let finalized = false;
@@ -457,6 +491,22 @@ function stopDownloads() {
   stopActiveDownloads();
 }
 
+async function selectDestination() {
+  fs.mkdirSync(defaultOutputDir(), { recursive: true });
+
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Choose download destination',
+    defaultPath: defaultOutputDir(),
+    properties: ['openDirectory', 'createDirectory'],
+  });
+
+  if (result.canceled || result.filePaths.length === 0) {
+    return null;
+  }
+
+  return result.filePaths[0];
+}
+
 app.whenReady().then(() => {
   ensureStorage();
   createWindow();
@@ -484,5 +534,7 @@ app.on('before-quit', () => {
 ipcMain.handle('get-queue', () => queueSnapshot());
 ipcMain.handle('add-urls', (_event, urls) => addUrls(urls));
 ipcMain.handle('clear-queue', () => clearQueue());
+ipcMain.handle('get-default-destination', () => defaultOutputDir());
+ipcMain.handle('select-destination', selectDestination);
 ipcMain.on('start-download', startDownloads);
 ipcMain.on('stop-download', stopDownloads);

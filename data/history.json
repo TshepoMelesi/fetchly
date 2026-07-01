@@ -3,5 +3,50 @@
     "url": "https://www.youtube.com/watch?v=oTQzszSabhY",
     "status": "done",
     "completedAt": "2026-07-01T19:44:42.574Z"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=7B0ydm64cV8",
+    "status": "done",
+    "mediaType": "video",
+    "quality": "720p",
+    "urlType": "video",
+    "destinationPath": "C:\\Users\\CCVH\\Desktop",
+    "completedAt": "2026-07-01T20:25:18.493Z"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=H5STM9PLGFU",
+    "status": "done",
+    "mediaType": "video",
+    "quality": "720p",
+    "urlType": "video",
+    "destinationPath": "C:\\Users\\CCVH\\Desktop",
+    "completedAt": "2026-07-01T20:25:40.091Z"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=7B0ydm64cV8",
+    "status": "done",
+    "mediaType": "audio",
+    "quality": "720p",
+    "urlType": "video",
+    "destinationPath": "C:\\Users\\CCVH\\Desktop",
+    "completedAt": "2026-07-01T20:26:36.427Z"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=Oa_RSwwpPaA",
+    "status": "done",
+    "mediaType": "audio",
+    "quality": "720p",
+    "urlType": "video",
+    "destinationPath": "C:\\Users\\CCVH\\Desktop",
+    "completedAt": "2026-07-01T20:30:14.379Z"
+  },
+  {
+    "url": "https://www.youtube.com/watch?v=i9hf6frkd08",
+    "status": "done",
+    "mediaType": "video",
+    "quality": "720p",
+    "urlType": "video",
+    "destinationPath": "C:\\Users\\CCVH\\Desktop",
+    "completedAt": "2026-07-01T20:30:24.022Z"
   }
 ]
