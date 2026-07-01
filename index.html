@@ -1,16 +1,84 @@
-<html>
-    <head>
-        <link rel="stylesheet" href="styles.css" />
-        <script defer src="./renderer.js"></script>
-        <title>Screen Capturer</title>
-    </head>
-    <body>
-        <div class="navbar">
-            <span>Screen Capturer</span>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="./renderer.js"></script>
+    <title>YouTube Queue Downloader</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="panel">
+        <header class="topline">
+          <div>
+            <p class="eyebrow">yt-dlp</p>
+            <h1>YouTube Queue Downloader</h1>
+          </div>
+          <span id="queue-count" class="pill">0 items</span>
+        </header>
+
+        <div class="input-block">
+          <label for="url-input">Queue</label>
+          <textarea id="url-input" spellcheck="false" placeholder="https://youtube.com/watch?v=..."></textarea>
+          <div class="queue-actions">
+            <label class="select-field" for="media-type">
+              <span>Media</span>
+              <select id="media-type">
+                <option value="video">Video</option>
+                <option value="audio">Audio</option>
+              </select>
+            </label>
+
+            <label class="select-field" for="quality">
+              <span>Quality</span>
+              <select id="quality">
+                <option value="480p">480p</option>
+                <option value="720p" selected>720p</option>
+                <option value="1080p">1080p</option>
+              </select>
+            </label>
+
+            <label class="select-field" for="url-type">
+              <span>URL Type</span>
+              <select id="url-type">
+                <option value="video">Video</option>
+                <option value="playlist">Playlist</option>
+                <option value="channel">Channel</option>
+              </select>
+            </label>
+
+            <div class="button-row queue-buttons">
+              <button id="add-urls" class="primary-button" type="button">Add URLs</button>
+              <button id="clear-queue" class="ghost-button" type="button">Clear</button>
+            </div>
+          </div>
         </div>
 
-        <div class="container">
-            <img id="btn" src="./assets/cameraBtn.png" class="camera-img" alt="camera button">
-        </div>
-    </body>
+        <div id="queue-list" class="card-list" aria-live="polite"></div>
+      </section>
+
+      <section class="panel">
+        <header class="control-header">
+          <div>
+            <p class="eyebrow">Downloads</p>
+            <h2>Status</h2>
+          </div>
+          <div class="button-row tight">
+            <button id="start-download" class="primary-button" type="button">Start Download</button>
+            <button id="stop-download" class="danger-button" type="button">Stop</button>
+          </div>
+        </header>
+
+        <p id="status-summary" class="summary">0 pending / 0 downloading / 0 done / 0 failed</p>
+
+        <div id="status-list" class="card-list status-list" aria-live="polite"></div>
+
+        <section class="log-panel">
+          <h2>Log</h2>
+          <div id="log-list" class="log-list" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+  </body>
 </html>
