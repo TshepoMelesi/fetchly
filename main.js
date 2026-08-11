@@ -1,3 +1,4 @@
+console.log("APP STARTED");
 const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
@@ -32,6 +33,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     backgroundColor: '#000000',
+    show: true,
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
@@ -40,7 +42,12 @@ function createWindow() {
   });
 
   mainWindow.loadFile('index.html');
-  mainWindow.webContents.once('did-finish-load', sendQueueUpdate);
+
+  mainWindow.once('ready-to-show', () => {
+    mainWindow.show();
+    mainWindow.focus();
+  });
+
 }
 
 function ensureJsonFile(filePath) {
